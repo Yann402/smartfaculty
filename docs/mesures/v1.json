@@ -1,0 +1,40 @@
+{
+  "version": "v1",
+  "date": "2026-12-31 00:18",
+  "machine": "Linux, 2 cœurs",
+  "nominal": {
+    "demandes": 500,
+    "simultanees": 5,
+    "succes": 100.0,
+    "p50": 147.4,
+    "p95": 262.1,
+    "debit": 31.6,
+    "refus": {}
+  },
+  "rafale": {
+    "demandes": 1000,
+    "simultanees": 40,
+    "succes": 100.0,
+    "p50": 839.6,
+    "p95": 1279.0,
+    "debit": 44.4,
+    "refus": {}
+  },
+  "propagation": {
+    "p50": 24.0,
+    "p95": 45.0
+  },
+  "panne": {
+    "demandes": 200,
+    "simultanees": 5,
+    "succes": 0.0,
+    "p50": 63.4,
+    "p95": 118.2,
+    "debit": 54.8,
+    "refus": {
+      "503 SERVICE_INDISPONIBLE": 5,
+      "503 CIRCUIT_OUVERT": 195
+    }
+  },
+  "retablissement_s": 29.8
+}

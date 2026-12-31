@@ -1,0 +1,238 @@
+# SmartFaculty - version 1 : communication interservices par OpenFeign.
+# Seuls le frontend, la passerelle, la page de connexion et des outils de développement sont exposés, sur 127.0.0.1 uniquement.
+name: smartfaculty
+
+x-commun: &commun
+  SPRING_PROFILES_ACTIVE: ${PROFILS:-dev,demo}
+  CONFIG_SERVER_URL: http://config-service:8888
+  SPRING_CLOUD_CONFIG_FAIL_FAST: "true"
+  EUREKA_URL: http://discovery-service:8761/eureka/
+  # Adresse vue par le navigateur (écrite dans les jetons)...
+  OIDC_ISSUER: http://localhost:9000
+  # ...et adresse interne pour lire les clés publiques
+  OIDC_JWKS_URI: http://security-service:9000/oauth2/jwks
+  PASSERELLE_URL: http://localhost:8080
+  ORIGINES_AUTORISEES: http://localhost:3000,http://localhost:5173
+
+x-dotnet: &dotnet
+  OIDC_ISSUER: http://localhost:9000
+  OIDC_JWKS_URI: http://security-service:9000/oauth2/jwks
+  PASSERELLE_URL: http://localhost:8080
+
+x-sante: &sante
+  interval: 10s
+  timeout: 5s
+  retries: 18
+  start_period: 60s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    ports: ["127.0.0.1:5450:5432"] # 5450 pour ne pas gêner les autres PostgreSQL du poste
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - postgres-socket:/var/run/postgresql # accès local pour la tâche "bases"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Tâche courte : crée les bases manquantes puis s'arrête (état "Exited (0)" normal)
+  bases:
+    image: postgres:17-alpine
+    environment:
+      # Connexion par socket local, sans mot de passe : la tâche peut donc aussi mettre à jour celui de PostgreSQL
+      PGHOST: /var/run/postgresql
+      PGUSER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+      FILIERE_DB_PASSWORD: ${FILIERE_DB_PASSWORD:?à définir dans .env}
+      PROFESSEUR_DB_PASSWORD: ${PROFESSEUR_DB_PASSWORD:?à définir dans .env}
+      ENSEIGNEMENT_DB_PASSWORD: ${ENSEIGNEMENT_DB_PASSWORD:?à définir dans .env}
+      SECURITY_DB_PASSWORD: ${SECURITY_DB_PASSWORD:?à définir dans .env}
+      PEDAGOGIQUE_DB_PASSWORD: ${PEDAGOGIQUE_DB_PASSWORD:?à définir dans .env}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?à définir dans .env}
+    volumes:
+      - ./infrastructure/postgres/bases.sh:/bases.sh:ro
+      - postgres-socket:/var/run/postgresql
+    entrypoint: ["sh", "/bases.sh"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # ---------- Infrastructure ----------
+
+  discovery-service:
+    build: ./services-java/discovery-service
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+    ports: ["127.0.0.1:8761:8761"] # tableau de bord Eureka
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP"]
+    mem_limit: 384m
+    restart: unless-stopped
+
+  config-service:
+    build: ./services-java/config-service
+    environment:
+      CONFIG_SOURCE: /config-repository
+      CONFIG_GIT_URI: ${CONFIG_GIT_URI:-}
+    volumes: ["./config-repository:/config-repository:ro"]
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8888/actuator/health | grep -q UP"]
+    mem_limit: 384m
+    restart: unless-stopped
+
+  security-service:
+    build: ./services-java/security-service
+    environment:
+      <<: *commun
+      DB_URL: jdbc:postgresql://postgres:5432/security_db
+      DB_USERNAME: security_user
+      DB_PASSWORD: ${SECURITY_DB_PASSWORD:?à définir dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?à définir dans .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      CLE_JWT: /app/cles/jwt.json
+    ports: ["127.0.0.1:9000:9000"]
+    volumes: ["cles-jwt:/app/cles"]
+    depends_on:
+      bases: { condition: service_completed_successfully }
+      config-service: { condition: service_healthy }
+      discovery-service: { condition: service_healthy }
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/actuator/health | grep -q UP"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  gateway-service:
+    build: ./services-java/gateway-service
+    environment:
+      <<: *commun
+      LIMITE_REQUETES: ${LIMITE_REQUETES:-300}
+      PEDAGOGIQUE_URL: http://module-pedagogique-service:8091
+      IA_URL: http://ai-service:8092
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      config-service: { condition: service_healthy }
+      discovery-service: { condition: service_healthy }
+      security-service: { condition: service_healthy }
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # ---------- Interface ----------
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ > /dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 64m
+    restart: unless-stopped
+
+  # ---------- Services métier : non exposés, donc duplicables avec --scale ----------
+  filiere-service:
+    build: ./services-java/filiere-service
+    environment:
+      <<: *commun
+      DB_URL: jdbc:postgresql://postgres:5432/filiere_db
+      DB_USERNAME: filiere_user
+      DB_PASSWORD: ${FILIERE_DB_PASSWORD:?à définir dans .env}
+    depends_on:
+      bases: { condition: service_completed_successfully }
+      config-service: { condition: service_healthy }
+      discovery-service: { condition: service_healthy }
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q UP"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  professeur-service:
+    build: ./services-java/professeur-service
+    environment:
+      <<: *commun
+      DB_URL: jdbc:postgresql://postgres:5432/professeur_db
+      DB_USERNAME: professeur_user
+      DB_PASSWORD: ${PROFESSEUR_DB_PASSWORD:?à définir dans .env}
+    depends_on:
+      bases: { condition: service_completed_successfully }
+      config-service: { condition: service_healthy }
+      discovery-service: { condition: service_healthy }
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q UP"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  enseignement-service:
+    build: ./services-java/enseignement-service
+    environment:
+      <<: *commun
+      DB_URL: jdbc:postgresql://postgres:5432/enseignement_db
+      DB_USERNAME: enseignement_user
+      DB_PASSWORD: ${ENSEIGNEMENT_DB_PASSWORD:?à définir dans .env}
+    depends_on:
+      bases: { condition: service_completed_successfully }
+      config-service: { condition: service_healthy }
+      discovery-service: { condition: service_healthy }
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health | grep -q UP"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # ---------- Services métier .NET : configuration par variables, joints par DNS Docker ----------
+  module-pedagogique-service:
+    build: ./services-dotnet/module-pedagogique-service
+    environment:
+      <<: *dotnet
+      DB_CONNEXION: Host=postgres;Database=pedagogique_db;Username=pedagogique_user;Password="${PEDAGOGIQUE_DB_PASSWORD:?à définir dans .env}"
+      FILIERE_URL: http://filiere-service:8081
+      ENSEIGNEMENT_URL: http://enseignement-service:8083
+      IA_URL: http://ai-service:8092
+    depends_on:
+      bases: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8091/health | grep -q Healthy"]
+      start_period: 20s
+    mem_limit: 384m
+    restart: unless-stopped
+
+  ai-service:
+    build: ./services-dotnet/ai-service
+    environment:
+      <<: *dotnet
+      DB_CONNEXION: Host=postgres;Database=ai_db;Username=ai_user;Password="${AI_DB_PASSWORD:?à définir dans .env}"
+      # Un modèle dont la variable est vide n'apparaît pas dans l'application. Les clés ne quittent jamais ce conteneur.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODELE: ${OPENAI_MODELE:-a-configurer}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      IA_SIMULATION: ${IA_SIMULATION-oui}
+      IA_QUOTA_JOUR: ${IA_QUOTA_JOUR:-100}
+    extra_hosts: ["host.docker.internal:host-gateway"] # Ollama installé sur le poste
+    depends_on:
+      bases: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *sante
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8092/health | grep -q Healthy"]
+      start_period: 20s
+    mem_limit: 384m
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  postgres-socket:
+  cles-jwt:

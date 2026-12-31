@@ -1,0 +1,27 @@
+--- Initialisation des projections (données créées avant Kafka)
+OK    projections prêtes, sans retard -> True 
+     {'topic': 'module.events', 'elements': 7, 'retard': 0, 'enEchec': 0, 'derniereMiseAJour': '2026-12-31T06:37:51.283573Z'}
+     {'topic': 'professeur.events', 'elements': 3, 'retard': 0, 'enEchec': 0, 'derniereMiseAJour': '2026-12-31T06:35:31.984305Z'}
+--- Propagation d'une création
+     délai avant affectation possible : 845 ms
+OK    affectation validée sur les projections -> 201 
+OK    doublon refusé comme en V1 -> DOUBLON 
+--- professeur-service arrêté : la V2 continue
+OK    5 affectations créées pendant la panne -> (201, 5) 
+     durées (ms) : [45, 72, 49, 54, 59]
+--- Kafka arrêté : rien n'est perdu
+OK    module créé alors que Kafka est arrêté -> 201 
+OK    module encore inconnu ici : 503, pas un faux 404 -> (503, 'PROJECTION_NON_PRETE') 
+OK    un module déjà projeté reste utilisable -> 201 
+     rattrapage après redémarrage : 40 ms
+OK    l'événement en attente a été livré -> True 
+--- Désactivation tardive
+     détectée en 829 ms : A_REEXAMINER PROFESSEUR_INACTIF
+OK    affectation signalée à l'administrateur -> PROFESSEUR_INACTIF 
+--- Reconstruction complète des projections
+OK    reconstruction acceptée -> 202 
+     terminée en 3668 ms, éléments : [9, 4]
+OK    projections identiques après reconstruction -> True 
+OK    aucun message en échec -> [0, 0] 
+
+Résultat : tout est conforme

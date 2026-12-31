@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "required": [
+    "titre",
+    "sections"
+  ],
+  "properties": {
+    "titre": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "titre",
+          "contenu"
+        ],
+        "properties": {
+          "titre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "contenu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 15
+    }
+  }
+}

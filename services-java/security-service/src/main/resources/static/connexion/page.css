@@ -1,0 +1,22 @@
+/* Même cahier que le frontend : réglure Séyès, marge rose, encre violette. */
+@font-face { font-family: Titre; src: url(titre.woff2) format('woff2'); font-weight: 100 400; }
+@font-face { font-family: Texte; src: url(texte.woff2) format('woff2'); font-weight: 200 800; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; color: #1c2147; font: 1rem/1.5 Texte, system-ui, sans-serif;
+  background:
+    linear-gradient(#b9bfe8 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, #b9bfe8 1px, transparent 1px) 0 0 / 32px 100%,
+    linear-gradient(#e4e6f6 1px, transparent 1px) 0 0 / 100% 8px, #fff;
+}
+main { min-height: 100dvh; margin-left: 192px; padding: 128px 32px 32px; border-left: 2px solid #dc4a73; }
+h1 { margin: 0 0 32px; color: #27318b; font: 400 2.25rem/64px Titre, cursive; }
+form { width: min(22rem, 100%); display: grid; gap: 1rem; padding: 1.5rem; background: #fff; border: 1px solid #b9bfe8; }
+label { font-weight: 550; }
+input { width: 100%; min-height: 2.75rem; margin-top: .25rem; padding: .375rem .625rem; border: 1px solid #7a80a8; border-radius: 4px; font: inherit; color: inherit; background: #fff; }
+button { min-height: 2.75rem; border: 0; border-radius: 4px; color: #fff; background: #27318b; font: 550 1rem Texte, sans-serif; cursor: pointer; transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }
+button:active { transform: scale(.97); }
+:focus-visible { outline: 3px solid #27318b; outline-offset: 2px; }
+.erreur { margin: 0; color: #b3203f; }
+@media (max-width: 52rem) { main { margin-left: 24px; padding: 64px 16px 16px; } h1 { font-size: 1.75rem; } }
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }

@@ -1,0 +1,12 @@
+smartfaculty:
+  environnement: prod
+eureka:
+  client:
+    registry-fetch-interval-seconds: 30
+  instance:
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+logging:
+  level:
+    root: WARN
+    com.isga.smartfaculty: INFO

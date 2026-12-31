@@ -1,0 +1,529 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SmartFaculty - security-service",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "security": [
+    {
+      "oidc": []
+    }
+  ],
+  "paths": {
+    "/api/comptes/{id}": {
+      "get": {
+        "tags": [
+          "Comptes"
+        ],
+        "operationId": "consulter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteReponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Comptes"
+        ],
+        "operationId": "modifier",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompteModification"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comptes": {
+      "get": {
+        "tags": [
+          "Comptes"
+        ],
+        "operationId": "lister",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "nomUtilisateur,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageReponseCompteReponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Comptes"
+        ],
+        "operationId": "creer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompteCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comptes/{id}/statut": {
+      "patch": {
+        "tags": [
+          "Comptes"
+        ],
+        "operationId": "changerStatut",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatutRequete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comptes/{id}/mot-de-passe": {
+      "patch": {
+        "tags": [
+          "Comptes"
+        ],
+        "operationId": "changerMotDePasse",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotDePasseRequete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comptes/moi": {
+      "get": {
+        "tags": [
+          "Comptes"
+        ],
+        "operationId": "moi",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CompteModification": {
+        "type": "object",
+        "properties": {
+          "nomAffiche": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "professeurId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADMIN_GLOBAL",
+                "ADMIN_FACULTE",
+                "COORDINATEUR",
+                "ENSEIGNANT",
+                "ETUDIANT"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "facultes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "filieres": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "email",
+          "nomAffiche",
+          "roles"
+        ]
+      },
+      "CompteReponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nomUtilisateur": {
+            "type": "string"
+          },
+          "nomAffiche": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "professeurId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADMIN_GLOBAL",
+                "ADMIN_FACULTE",
+                "COORDINATEUR",
+                "ENSEIGNANT",
+                "ETUDIANT"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "facultes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "filieres": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CompteCreation": {
+        "type": "object",
+        "properties": {
+          "nomUtilisateur": {
+            "type": "string",
+            "pattern": "[a-z0-9._-]{3,60}"
+          },
+          "motDePasse": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 10
+          },
+          "nomAffiche": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "professeurId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADMIN_GLOBAL",
+                "ADMIN_FACULTE",
+                "COORDINATEUR",
+                "ENSEIGNANT",
+                "ETUDIANT"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "facultes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "filieres": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "email",
+          "motDePasse",
+          "nomAffiche",
+          "nomUtilisateur",
+          "roles"
+        ]
+      },
+      "StatutRequete": {
+        "type": "object",
+        "properties": {
+          "actif": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "actif"
+        ]
+      },
+      "MotDePasseRequete": {
+        "type": "object",
+        "properties": {
+          "motDePasse": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 10
+          }
+        },
+        "required": [
+          "motDePasse"
+        ]
+      },
+      "PageReponseCompteReponse": {
+        "type": "object",
+        "properties": {
+          "contenu": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompteReponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "taille": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oidc": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "http://localhost:9000/oauth2/authorize",
+            "tokenUrl": "http://localhost:9000/oauth2/token",
+            "scopes": {
+              "openid": "Identité"
+            }
+          }
+        }
+      }
+    }
+  }
+}

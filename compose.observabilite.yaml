@@ -1,0 +1,54 @@
+# Supervision, à ajouter à la version 1 ou à la version 2 :
+# docker compose -f compose.yaml -f compose.kafka.yaml -f compose.observabilite.yaml up -d
+
+x-traces-java: &java
+  MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+
+x-traces-dotnet: &dotnet
+  OTLP_ENDPOINT: http://jaeger:4317
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./infrastructure/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    mem_limit: 384m
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?à définir dans .env}
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    ports: ["127.0.0.1:3001:3000"]
+    volumes:
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/tableaux:/var/lib/grafana/tableaux:ro
+      - grafana-data:/var/lib/grafana
+    mem_limit: 384m
+    restart: unless-stopped
+
+  # Traces OpenTelemetry, gardées en mémoire : elles disparaissent au redémarrage
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports: ["127.0.0.1:16686:16686"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  gateway-service: { environment: { <<: *java } }
+  security-service: { environment: { <<: *java } }
+  filiere-service: { environment: { <<: *java } }
+  professeur-service: { environment: { <<: *java } }
+  enseignement-service: { environment: { <<: *java } }
+  module-pedagogique-service: { environment: { <<: *dotnet } }
+  ai-service: { environment: { <<: *dotnet } }
+
+volumes:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,133 @@
+asyncapi: 3.0.0
+info:
+  title: SmartFaculty - événements
+  version: 1.0.0
+  description: |
+    Règles communes à tous les topics :
+    - clé Kafka = aggregateId, donc ordre garanti pour un même agrégat ;
+    - le payload porte l'état complet, pas la différence ;
+    - livraison au moins une fois : dédupliquer sur eventId et ignorer une aggregateVersion déjà dépassée ;
+    - schemaVersion change seulement en cas de rupture ; un champ ajouté doit être ignoré par les anciens consommateurs.
+defaultContentType: application/json
+servers:
+  developpement:
+    host: kafka:9092
+    protocol: kafka
+channels:
+  module:
+    address: module.events
+    description: Compacté, 3 partitions, clé = aggregateId.
+    messages:
+      evenement:
+        $ref: '#/components/messages/module'
+  professeur:
+    address: professeur.events
+    description: Compacté, 3 partitions, clé = aggregateId.
+    messages:
+      evenement:
+        $ref: '#/components/messages/professeur'
+  enseignement:
+    address: enseignement.events
+    description: Compacté, 3 partitions, clé = aggregateId.
+    messages:
+      evenement:
+        $ref: '#/components/messages/enseignement'
+  moduleDlt:
+    address: module.events.enseignement.dlt
+    description: Messages de module.events que enseignement-service n'a pas pu traiter. Conservés 30 jours.
+  professeurDlt:
+    address: professeur.events.enseignement.dlt
+    description: Messages de professeur.events que enseignement-service n'a pas pu traiter. Conservés 30 jours.
+  aiRequests:
+    address: ai.requests
+    description: Demandes de génération. Clé = identifiant de la demande. Conservées 7 jours.
+    messages:
+      evenement:
+        $ref: '#/components/messages/aiRequest'
+  aiResults:
+    address: ai.results
+    description: Résultats ou échecs. Clé = identifiant de la demande. Conservés 7 jours.
+    messages:
+      evenement:
+        $ref: '#/components/messages/aiResult'
+  pedagogique:
+    address: pedagogique.events
+    description: Publication d'un contenu. Compacté, clé = identifiant du module pédagogique.
+    messages:
+      evenement:
+        $ref: '#/components/messages/pedagogique'
+operations:
+  demanderGeneration:
+    action: send
+    channel: { $ref: '#/channels/aiRequests' }
+    summary: module-pedagogique-service, via son outbox
+  executerGeneration:
+    action: receive
+    channel: { $ref: '#/channels/aiRequests' }
+    summary: ai-service, groupe ai-service
+  annoncerResultat:
+    action: send
+    channel: { $ref: '#/channels/aiResults' }
+    summary: ai-service, via son outbox
+  recevoirResultat:
+    action: receive
+    channel: { $ref: '#/channels/aiResults' }
+    summary: module-pedagogique-service, groupe module-pedagogique-service
+  suivreModules:
+    action: receive
+    channel: { $ref: '#/channels/module' }
+    summary: module-pedagogique-service
+  suivreDroits:
+    action: receive
+    channel: { $ref: '#/channels/enseignement' }
+    summary: module-pedagogique-service (droits d'édition des enseignants)
+  annoncerPublication:
+    action: send
+    channel: { $ref: '#/channels/pedagogique' }
+    summary: module-pedagogique-service, pour de futures extensions
+  publierModule:
+    action: send
+    channel: { $ref: '#/channels/module' }
+    summary: filiere-service, via son outbox
+  publierProfesseur:
+    action: send
+    channel: { $ref: '#/channels/professeur' }
+    summary: professeur-service, via son outbox
+  publierEnseignement:
+    action: send
+    channel: { $ref: '#/channels/enseignement' }
+    summary: enseignement-service, via son outbox
+  projeterModules:
+    action: receive
+    channel: { $ref: '#/channels/module' }
+    summary: enseignement-service, groupe enseignement-service
+  projeterProfesseurs:
+    action: receive
+    channel: { $ref: '#/channels/professeur' }
+    summary: enseignement-service, groupe enseignement-service
+components:
+  messages:
+    module:
+      name: module
+      payload:
+        $ref: './evenements/module.schema.json'
+    professeur:
+      name: professeur
+      payload:
+        $ref: './evenements/professeur.schema.json'
+    enseignement:
+      name: enseignement
+      payload:
+        $ref: './evenements/enseignement.schema.json'
+    aiRequest:
+      name: aiRequest
+      payload:
+        $ref: './evenements/ai-request.schema.json'
+    aiResult:
+      name: aiResult
+      payload:
+        $ref: './evenements/ai-result.schema.json'
+    pedagogique:
+      name: pedagogique
+      payload:
+        $ref: './evenements/pedagogique.schema.json'

@@ -1,0 +1,5 @@
+smartfaculty:
+  environnement: dev
+logging:
+  level:
+    com.isga.smartfaculty: DEBUG

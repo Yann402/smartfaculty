@@ -1,0 +1,22 @@
+smartfaculty:
+  limite-requetes-par-minute: ${LIMITE_REQUETES:300}
+
+spring:
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 10s
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 12s # au-dessus du read-timeout : c'est le client HTTP qui coupe en premier

@@ -1,0 +1,30 @@
+--- L'administrateur crée le module, puis y affecte l'enseignante
+OK    espace refusé sans affectation -> 403 
+OK    affectation -> 201 
+--- L'enseignante ouvre son espace et demande un plan
+OK    espace pédagogique créé -> 201 
+OK    un autre administrateur de faculté est refusé -> 403 
+     CHAPTER_PLAN : TERMINEE en 2.6 s  
+OK    plan généré -> TERMINEE 
+OK    rien n'est inséré sans l'enseignante -> 0 
+OK    chapitres insérés, à réviser -> True 
+     COURSE : TERMINEE en 2.7 s  
+OK    COURSE généré puis inséré -> 200 
+     TD : TERMINEE en 2.7 s  
+OK    TD généré puis inséré -> 200 
+     QUIZ : TERMINEE en 2.1 s  
+OK    QUIZ généré puis inséré -> 200 
+--- Révision humaine puis publication
+OK    publication refusée sans relecture -> REVISION_INCOMPLETE 
+OK    étudiant : brouillon invisible -> 404 
+OK    publication après relecture -> 200 
+--- L'étudiant consulte
+OK    version publiée lisible -> 200 
+OK    aucun corrigé transmis -> [None, None] 
+OK    copie de travail interdite -> 403 
+OK    module présent dans sa liste -> True 
+--- ai-service arrêté
+OK    V2 : la demande est acceptée et attendra -> 202 
+OK    V2 : elle est traitée au redémarrage -> True 
+
+Résultat : tout est conforme

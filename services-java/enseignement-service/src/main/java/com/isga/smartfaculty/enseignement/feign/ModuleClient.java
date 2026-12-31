@@ -1,0 +1,17 @@
+package com.isga.smartfaculty.enseignement.feign;
+
+import java.util.UUID;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+@FeignClient(name = "filiere-service")
+public interface ModuleClient {
+
+	@GetMapping("/api/modules/{id}")
+	ModuleDTO findById(@PathVariable("id") UUID id);
+
+	record ModuleDTO(UUID id, String statut, UUID semestreId, UUID filiereId, UUID faculteId) {
+	}
+}

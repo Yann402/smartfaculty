@@ -1,0 +1,34 @@
+# V2 : activée par le profil "kafka"
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all # le broker confirme l'écriture avant que l'outbox soit marquée
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest # un nouveau groupe lit tout l'historique : c'est ainsi que les projections s'initialisent
+      enable-auto-commit: false   # l'offset n'avance qu'après un traitement réussi
+    listener:
+      ack-mode: record
+      observation-enabled: true # la trace du producteur continue chez le consommateur
+    template:
+      observation-enabled: true
+    admin:
+      properties:
+        request.timeout.ms: 10000
+        default.api.timeout.ms: 15000
+
+smartfaculty:
+  outbox:
+    intervalle-ms: 300
+  kafka:
+    partitions: 3
+    replicas: 1 # un seul broker en développement ; 3 en production

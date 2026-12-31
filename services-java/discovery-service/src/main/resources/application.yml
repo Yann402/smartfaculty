@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: discovery-service
+
+server:
+  port: 8761
+
+eureka:
+  client:
+    register-with-eureka: false # le serveur ne s'enregistre pas auprès de lui-même
+    fetch-registry: false
+  server:
+    # Réglages de développement : une instance arrêtée disparaît en quelques secondes
+    enable-self-preservation: false
+    eviction-interval-timer-in-ms: 5000
+    response-cache-update-interval-ms: 3000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

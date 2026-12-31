@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "required": [
+    "titre",
+    "questions"
+  ],
+  "properties": {
+    "titre": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "enonce",
+          "choix",
+          "bonneReponse",
+          "explication"
+        ],
+        "properties": {
+          "enonce": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "choix": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "minItems": 2,
+            "maxItems": 6
+          },
+          "bonneReponse": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "explication": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 30
+    }
+  }
+}

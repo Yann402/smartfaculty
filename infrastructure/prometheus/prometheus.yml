@@ -1,0 +1,28 @@
+# Les adresses viennent du DNS de Docker : une instance ajoutée avec --scale est suivie sans rien changer ici.
+global:
+  scrape_interval: 5s
+
+rule_files: [alertes.yml]
+
+scrape_configs:
+  - job_name: gateway-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{ names: [gateway-service], type: A, port: 8080 }]
+  - job_name: security-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{ names: [security-service], type: A, port: 9000 }]
+  - job_name: filiere-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{ names: [filiere-service], type: A, port: 8081 }]
+  - job_name: professeur-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{ names: [professeur-service], type: A, port: 8082 }]
+  - job_name: enseignement-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{ names: [enseignement-service], type: A, port: 8083 }]
+  - job_name: module-pedagogique-service
+    metrics_path: /metrics
+    dns_sd_configs: [{ names: [module-pedagogique-service], type: A, port: 8091 }]
+  - job_name: ai-service
+    metrics_path: /metrics
+    dns_sd_configs: [{ names: [ai-service], type: A, port: 8092 }]

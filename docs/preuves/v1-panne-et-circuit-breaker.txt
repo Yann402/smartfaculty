@@ -1,0 +1,27 @@
+--- Authentification
+OK    sans jeton -> 401 
+OK    jeton falsifié -> 401 
+OK    administrateur -> 200 
+--- Périmètres
+OK    admin.fst crée un département dans FST -> 201 
+OK    admin.feg ne peut pas dans FST -> 403 
+OK    coord.mia affecte dans sa filière -> 201 
+OK    coord.mia ne peut pas en Finance -> 403 
+OK    prof.alaoui ne voit que ses affectations -> {'80000000-0000-4000-8000-000000000001'} 
+OK    prof.alaoui ne lit pas la fiche de Bennani -> 403 
+OK    etud.mia n'accède pas aux affectations -> 403 
+OK    supervision refusée à un admin de faculté -> 403 
+--- Panne de professeur-service et Circuit Breaker
+     codes : ['SERVICE_INDISPONIBLE', 'SERVICE_INDISPONIBLE', 'SERVICE_INDISPONIBLE', 'SERVICE_INDISPONIBLE', 'CIRCUIT_OUVERT', 'CIRCUIT_OUVERT', 'CIRCUIT_OUVERT', 'CIRCUIT_OUVERT', 'CIRCUIT_OUVERT', 'CIRCUIT_OUVERT', 'CIRCUIT_OUVERT', 'CIRCUIT_OUVERT']
+     durées (ms) : [1085, 1057, 1084, 1086, 85, 104, 84, 127, 143, 78, 78, 86]
+OK    le circuit s'est ouvert -> True 
+OK    aucune affectation créée pendant la panne -> 0 
+OK    passerelle : service absent -> 503 
+OK    création possible après reprise -> 201 
+OK    le circuit s'est refermé -> CLOSED 
+--- Deux instances de filiere-service
+     répartition : {'2a5dbf1e5996': 5, '74ba083f1172': 5}
+OK    deux instances répondent -> 2 
+OK    le service répond avec une seule instance -> {200} 
+
+Résultat : tout est conforme

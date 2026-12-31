@@ -1,0 +1,146 @@
+spring:
+  application:
+    name: gateway-service
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER:http://localhost:9000}
+          jwk-set-uri: ${OIDC_JWKS_URI:http://localhost:9000/oauth2/jwks}
+          audiences: smartfaculty-api
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: filieres
+              uri: lb://filiere-service
+              predicates:
+                - Path=/api/facultes/**,/api/departements/**,/api/filieres/**,/api/semestres/**,/api/modules/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: filiere-service
+                    fallbackUri: forward:/indisponible
+                - RemoveResponseHeader=X-Correlation-Id # la passerelle a déjà posé le sien
+            - id: professeurs
+              uri: lb://professeur-service
+              predicates:
+                - Path=/api/professeurs/**,/api/grades/**,/api/specialites/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: professeur-service
+                    fallbackUri: forward:/indisponible
+                - RemoveResponseHeader=X-Correlation-Id # la passerelle a déjà posé le sien
+            - id: enseignements
+              uri: lb://enseignement-service
+              predicates:
+                - Path=/api/enseignements/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: enseignement-service
+                    fallbackUri: forward:/indisponible
+                - RemoveResponseHeader=X-Correlation-Id # la passerelle a déjà posé le sien
+            - id: comptes
+              uri: lb://security-service
+              predicates:
+                - Path=/api/comptes/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: security-service
+                    fallbackUri: forward:/indisponible
+                - RemoveResponseHeader=X-Correlation-Id # la passerelle a déjà posé le sien
+            # Services .NET : pas dans Eureka, joints par leur nom DNS Docker
+            - id: pedagogique
+              uri: ${PEDAGOGIQUE_URL:http://localhost:8091}
+              predicates:
+                - Path=/api/modules-pedagogiques/**,/api/chapitres/**,/api/sections/**,/api/activites/**,/api/prerequis/**,/api/objectifs/**,/api/ressources/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: module-pedagogique-service
+                    fallbackUri: forward:/indisponible
+                - RemoveResponseHeader=X-Correlation-Id # la passerelle a déjà posé le sien
+            - id: ia
+              uri: ${IA_URL:http://localhost:8092}
+              predicates:
+                - Path=/api/ai/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: ai-service
+                    fallbackUri: forward:/indisponible
+                - RemoveResponseHeader=X-Correlation-Id # la passerelle a déjà posé le sien
+            # État des circuits d'enseignement-service, réservé à l'administrateur global
+            - id: supervision-circuits
+              uri: lb://enseignement-service
+              predicates:
+                - Path=/supervision/circuits
+              filters:
+                - SetPath=/actuator/circuitbreakers
+            - id: doc-filiere-service
+              uri: lb://filiere-service
+              predicates:
+                - Path=/docs/filiere-service
+              filters:
+                - SetPath=/v3/api-docs
+            - id: doc-professeur-service
+              uri: lb://professeur-service
+              predicates:
+                - Path=/docs/professeur-service
+              filters:
+                - SetPath=/v3/api-docs
+            - id: doc-enseignement-service
+              uri: lb://enseignement-service
+              predicates:
+                - Path=/docs/enseignement-service
+              filters:
+                - SetPath=/v3/api-docs
+            - id: doc-security-service
+              uri: lb://security-service
+              predicates:
+                - Path=/docs/security-service
+              filters:
+                - SetPath=/v3/api-docs
+            - id: doc-module-pedagogique-service
+              uri: ${PEDAGOGIQUE_URL:http://localhost:8091}
+              predicates:
+                - Path=/docs/module-pedagogique-service
+              filters:
+                - SetPath=/v3/api-docs
+            - id: doc-ai-service
+              uri: ${IA_URL:http://localhost:8092}
+              predicates:
+                - Path=/docs/ai-service
+              filters:
+                - SetPath=/v3/api-docs
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - { name: 1. Référentiel, url: /docs/filiere-service }
+      - { name: 2. Professeurs, url: /docs/professeur-service }
+      - { name: 3. Enseignements, url: /docs/enseignement-service }
+      - { name: 4. Comptes, url: /docs/security-service }
+      - { name: 5. Pédagogie, url: /docs/module-pedagogique-service }
+      - { name: 6. IA, url: /docs/ai-service }
+    oauth:
+      client-id: smartfaculty-web
+      scopes: openid
+      use-pkce-with-authorization-code-grant: true
+
+smartfaculty:
+  origines-autorisees: ${ORIGINES_AUTORISEES:http://localhost:3000,http://localhost:5173}
+  limite-requetes-par-minute: 300

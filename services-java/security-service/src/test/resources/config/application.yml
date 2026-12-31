@@ -1,0 +1,18 @@
+# Les tests n'ont besoin ni de Config Server ni d'Eureka
+spring:
+  cloud:
+    config:
+      enabled: false
+eureka:
+  client:
+    enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+smartfaculty:
+  comptes:
+    admin-mot-de-passe: mot-de-passe-test
+    demo-mot-de-passe: mot-de-passe-test

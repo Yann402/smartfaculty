@@ -1,0 +1,18 @@
+groups:
+  - name: smartfaculty
+    rules:
+      - alert: ServiceInjoignable
+        expr: up == 0
+        for: 30s
+        annotations: { summary: "{{ $labels.job }} ne répond plus" }
+      - alert: CircuitOuvert
+        expr: resilience4j_circuitbreaker_state{state="open"} == 1
+        annotations: { summary: "Circuit {{ $labels.name }} ouvert dans {{ $labels.job }}" }
+      - alert: OutboxBloquee
+        expr: smartfaculty_outbox_en_attente > 0
+        for: 1m
+        annotations: { summary: "{{ $value }} événement(s) de {{ $labels.job }} attendent Kafka" }
+      - alert: ProjectionEnRetard
+        expr: smartfaculty_projection_retard != 0
+        for: 1m
+        annotations: { summary: "Projection {{ $labels.topic }} en retard ou injoignable" }

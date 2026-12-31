@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Événements de enseignement.events",
+  "type": "object",
+  "required": [
+    "eventId",
+    "eventType",
+    "schemaVersion",
+    "aggregateId",
+    "aggregateVersion",
+    "occurredAt",
+    "correlationId",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "enum": [
+        "EnseignementCreated",
+        "EnseignementUpdated",
+        "EnseignementCancelled"
+      ]
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "aggregateId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "aggregateVersion": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "moduleId",
+        "professeurId",
+        "filiereId",
+        "faculteId",
+        "anneeUniversitaire",
+        "type",
+        "volumeHoraire",
+        "statut"
+      ],
+      "properties": {
+        "moduleId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "professeurId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "filiereId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "faculteId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "anneeUniversitaire": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "type": {
+          "enum": [
+            "COURS",
+            "TD",
+            "TP"
+          ]
+        },
+        "groupe": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volumeHoraire": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "statut": {
+          "enum": [
+            "ACTIVE",
+            "ANNULEE",
+            "A_REEXAMINER"
+          ]
+        }
+      }
+    }
+  }
+}

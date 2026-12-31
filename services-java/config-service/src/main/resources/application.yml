@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: config-service
+  cloud:
+    config:
+      server:
+        git:
+          uri: ${CONFIG_GIT_URI} # dépôt distant (GitHub...) ou dépôt local créé au démarrage
+          default-label: ${CONFIG_GIT_BRANCHE:main}
+          search-paths: ${CONFIG_GIT_DOSSIER:/}
+
+server:
+  port: 8888
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

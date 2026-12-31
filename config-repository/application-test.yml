@@ -1,0 +1,5 @@
+smartfaculty:
+  environnement: test
+logging:
+  level:
+    com.isga.smartfaculty: INFO

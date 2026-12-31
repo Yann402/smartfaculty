@@ -1,0 +1,672 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SmartFaculty - enseignement-service",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "security": [
+    {
+      "oidc": []
+    }
+  ],
+  "paths": {
+    "/api/enseignements/{id}": {
+      "get": {
+        "tags": [
+          "Enseignements"
+        ],
+        "operationId": "consulter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnseignementReponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Enseignements"
+        ],
+        "operationId": "modifier",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnseignementRequete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnseignementReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enseignements": {
+      "get": {
+        "tags": [
+          "Enseignements"
+        ],
+        "operationId": "rechercher",
+        "parameters": [
+          {
+            "name": "professeurId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "moduleId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faculteId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "filiereId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "semestreId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COURS",
+                "TD",
+                "TP"
+              ]
+            }
+          },
+          {
+            "name": "annee",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "ANNULEE",
+                "A_REEXAMINER"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "creeLe,DESC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageReponseEnseignementReponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Enseignements"
+        ],
+        "summary": "Affecter un professeur à un module",
+        "operationId": "creer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnseignementRequete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Affectation créée après validation",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnseignementReponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrée invalide",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnseignementReponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Professeur ou module inexistant",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnseignementReponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Doublon, statut inactif ou périmètre incompatible",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnseignementReponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Vérification impossible, rien n'est créé",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnseignementReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enseignements/projections/rejeu-echecs": {
+      "post": {
+        "tags": [
+          "Projections Kafka"
+        ],
+        "summary": "Retraiter les messages du Dead Letter Topic",
+        "operationId": "rejouer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rejeu"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enseignements/projections/reconstruction": {
+      "post": {
+        "tags": [
+          "Projections Kafka"
+        ],
+        "summary": "Vider les projections et relire les topics depuis le début",
+        "operationId": "reconstruire",
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/enseignements/projections/reconciliation": {
+      "post": {
+        "tags": [
+          "Projections Kafka"
+        ],
+        "summary": "Contrôler toutes les affectations actives contre les projections",
+        "operationId": "reconcilier",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enseignements/{id}/annulation": {
+      "patch": {
+        "tags": [
+          "Enseignements"
+        ],
+        "operationId": "annuler",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnseignementReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enseignements/projections": {
+      "get": {
+        "tags": [
+          "Projections Kafka"
+        ],
+        "summary": "Nombre d'éléments, retard de consommation et messages en échec",
+        "operationId": "etat",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EtatSource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enseignements/charges": {
+      "get": {
+        "tags": [
+          "Enseignements"
+        ],
+        "summary": "Charge horaire d'un professeur, par type",
+        "operationId": "charge",
+        "parameters": [
+          {
+            "name": "professeurId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "annee",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EnseignementRequete": {
+        "type": "object",
+        "properties": {
+          "moduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "professeurId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "anneeUniversitaire": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "COURS",
+              "TD",
+              "TP"
+            ]
+          },
+          "groupe": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0
+          },
+          "volumeHoraire": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "anneeUniversitaire",
+          "moduleId",
+          "professeurId",
+          "type",
+          "volumeHoraire"
+        ]
+      },
+      "EnseignementReponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "moduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "professeurId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semestreId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "filiereId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "faculteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "anneeUniversitaire": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "COURS",
+              "TD",
+              "TP"
+            ]
+          },
+          "groupe": {
+            "type": "string"
+          },
+          "volumeHoraire": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "ANNULEE",
+              "A_REEXAMINER"
+            ]
+          },
+          "motifReexamen": {
+            "type": "string"
+          },
+          "creeLe": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modifieLe": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Rejeu": {
+        "type": "object",
+        "properties": {
+          "traites": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "restants": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageReponseEnseignementReponse": {
+        "type": "object",
+        "properties": {
+          "contenu": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnseignementReponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "taille": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "EtatSource": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "elements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "retard": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "enEchec": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "derniereMiseAJour": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ChargeReponse": {
+        "type": "object",
+        "properties": {
+          "professeurId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "anneeUniversitaire": {
+            "type": "string"
+          },
+          "cours": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "td": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tp": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oidc": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "http://localhost:9000/oauth2/authorize",
+            "tokenUrl": "http://localhost:9000/oauth2/token",
+            "scopes": {
+              "openid": "Identité"
+            }
+          }
+        }
+      }
+    }
+  }
+}

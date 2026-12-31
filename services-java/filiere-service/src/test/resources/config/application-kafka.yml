@@ -1,0 +1,4 @@
+# Les tests V2 utilisent la vraie configuration du dépôt central
+spring:
+  config:
+    import: file:../../config-repository/application-kafka.yml
