@@ -49,11 +49,12 @@ public static partial class Prompts
         yield return P(10, TypeGeneration.QUIZ, "quiz.json", "Rédige un QCM de 5 à 8 questions à une seule bonne réponse. bonneReponse est l'indice du choix, à partir de 0.");
         yield return P(11, TypeGeneration.OBJECTIVES, "liste.json", "Propose 3 à 6 objectifs et compétences évaluables, formulés avec un verbe d'action.");
         yield return P(12, TypeGeneration.PREREQUISITES, "liste.json", "Propose 2 à 6 prérequis réellement nécessaires.");
+        yield return P(13, TypeGeneration.TD, "activite.json", "Rédige une feuille de travaux dirigés de 3 à 5 exercices de difficulté progressive, avec un corrigé complet mais concis.", 2);
     }
 
-    private static PromptTemplate P(int n, TypeGeneration type, string schema, string consigne) => new()
+    private static PromptTemplate P(int n, TypeGeneration type, string schema, string consigne, int version = 1) => new()
     {
-        Id = new Guid($"c0000000-0000-4000-8000-{n:D12}"), Type = type, Version = 1, Schema = schema, Actif = true,
+        Id = new Guid($"c0000000-0000-4000-8000-{n:D12}"), Type = type, Version = version, Schema = schema, Actif = true,
         Template = consigne + Contexte
     };
 

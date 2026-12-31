@@ -23,7 +23,8 @@ public class OpenAiProvider(AppelHttp http, Secrets secrets) : ILLMProvider
         };
         if (m.Endpoint.Contains("openrouter.ai"))
         {
-            corps["reasoning"] = new { exclude = true }; // ne pas recevoir le raisonnement interne du modèle
+            // Le raisonnement interne compte dans max_tokens : sans plafond, il peut ne plus laisser de place à la réponse
+            corps["reasoning"] = new { exclude = true, max_tokens = m.MaxTokens / 4 };
         }
         else
         {

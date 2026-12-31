@@ -102,4 +102,3 @@ récentes. Il ne modifie rien et masque les valeurs du fichier `.env`.
 - [Preuves des scénarios de panne](docs/preuves)
 - [Recette](docs/recette.md) et [déroulé de la démonstration](docs/demonstration.md)
 - Contrats : [AsyncAPI](contracts/asyncapi.yaml), [schémas des événements](contracts/evenements), [OpenAPI](contracts/openapi)
-- Fiches de soutenance : [phase 1](docs/soutenance-phase-1.md), [phase 2](docs/soutenance-phase-2.md), [phase 3](docs/soutenance-phase-3.md), [phase 4](docs/soutenance-phase-4.md), [phase 5](docs/soutenance-phase-5.md)

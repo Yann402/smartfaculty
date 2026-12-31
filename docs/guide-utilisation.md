@@ -1,6 +1,6 @@
 # Guide d'utilisation et de test
 
-Environ 30 minutes. Chaque étape indique ce qu'il faut faire et ce qui doit apparaître.
+Environ 40 minutes, dont une dizaine à attendre les réponses de l'IA. Chaque étape indique ce qu'il faut faire et ce qui doit apparaître.
 
 ## Les deux versions
 
@@ -23,9 +23,13 @@ Une seule version tourne à la fois. On passe de l'une à l'autre sans perdre le
 
 ## Préparation
 
-1. Démarrer la version 2 (tableau ci-dessus), attendre deux à trois minutes.
-2. `docker compose -f compose.yaml -f compose.kafka.yaml ps` : les services sont « healthy ».
-3. Ouvrir http://localhost:3000.
+1. Si les tests du terminal ont déjà tourné, effacer leurs modules d'essai :
+   `docker compose -f compose.yaml -f compose.kafka.yaml down -v`. **Toutes** les données sont effacées, y compris les cours
+   créés à la main.
+2. Démarrer la version 2 (tableau ci-dessus), attendre deux à trois minutes.
+3. `docker compose -f compose.yaml -f compose.kafka.yaml ps` : les services sont « healthy ». `bases` n'y figure pas : il
+   crée les bases, puis s'arrête.
+4. Ouvrir http://localhost:3000.
 
 | Compte | Rôle | Mot de passe |
 |---|---|---|
@@ -61,12 +65,18 @@ La date de la page d'accueil est celle du jour : elle change toute seule.
 |---|---|
 | Se connecter avec `prof.alaoui` | Mes enseignements, sans menu d'administration |
 | Ligne « Vision par ordinateur » : **Préparer le cours** | L'espace du cours, statut Brouillon |
-| **Studio IA**, contenu **Plan du cours**, modèle **Simulé (hors ligne)**, **Demander à l'IA** | Une proposition après quelques secondes |
-| Lire, puis **Insérer dans le brouillon** | Quatre chapitres dans le sommaire, avec un point rouge |
-| Retourner au **Studio IA**, demander un **Cours rédigé**, puis un **Quiz**, et les insérer | Textes à trait pointillé : « Écrit par l'IA, à relire » |
+| **Studio IA**, contenu **Plan du cours**, modèle **NVIDIA Nemotron**, consigne `Quatre chapitres.`, **Demander à l'IA** | « L'IA rédige », puis une proposition au bout d'une minute environ |
+| Lire, puis **Insérer dans le brouillon** | Les chapitres proposés dans le sommaire, avec un point rouge |
+| Retourner au **Studio IA**, choisir le premier chapitre, demander un **Cours rédigé**, puis un **TD avec corrigé** et un **Quiz**, et les insérer | Textes à trait pointillé : « Écrit par l'IA, à relire » |
 | Cliquer sur le crayon d'une section et changer une phrase | L'aperçu suit la saisie |
 
-Avec le modèle simulé, les textes commencent par « [Simulé] ». C'est normal : il sert à tester le parcours gratuitement.
+On peut quitter la page pendant la rédaction : la réponse attend dans l'historique du Studio IA.
+
+| Si | Alors |
+|---|---|
+| Nemotron n'est pas proposé | `OPENROUTER_API_KEY` manque dans `.env`. L'ajouter, puis relancer `up -d` |
+| « Limite du fournisseur atteinte » | Le quota gratuit est épuisé : attendre, ou choisir le modèle simulé |
+| Pas d'Internet | Choisir **Simulé (hors ligne)** : même parcours, en quelques secondes. Ses textes commencent par « [Simulé] » |
 
 ## D. Enseignante : relire et publier
 
@@ -82,7 +92,7 @@ Avec le modèle simulé, les textes commencent par « [Simulé] ». C'est normal
 | À faire | Résultat attendu |
 |---|---|
 | Se connecter avec `etud.mia` | Un seul menu : Cours publiés |
-| Ouvrir le cours, puis **Commencer** | Le texte, l'équation, le code et le schéma. Aucun corrigé |
+| Ouvrir le cours, puis **Commencer** | Le cours mis en page, puis les activités. Aucun corrigé |
 | Aller à http://localhost:3000/comptes | « Page introuvable » : ce rôle n'y a pas accès |
 
 ## F. La panne en version 2
@@ -106,25 +116,15 @@ La fenêtre est ouverte avant la panne parce que la liste des professeurs vient 
    « Ouvert » pendant dix secondes, puis « À l'essai ».
 6. `docker compose start professeur-service`, attendre une minute, réessayer : l'affectation réussit.
 
-## Repartir de données propres
+## Masquer le modèle simulé
 
-Les tests du terminal et les parcours Playwright créent des modules d'essai. Pour les effacer et ne garder que les données de
-départ :
-
-```powershell
-docker compose -f compose.yaml -f compose.kafka.yaml down -v
-docker compose -f compose.yaml -f compose.kafka.yaml up -d
-```
-
-`down -v` efface **toutes** les données, y compris les cours créés à la main. À faire avant une démonstration, pas après.
-
-Pour masquer le modèle simulé une fois Nemotron opérationnel : `IA_SIMULATION=` (vide) dans `.env`, puis relancer `up -d`.
-Les tests automatisés, eux, en ont besoin.
+Mettre `IA_SIMULATION=` (vide) dans `.env`, puis relancer `up -d`. Les tests automatisés, eux, en ont besoin.
 
 ## Ce que vérifient les tests du terminal
 
-Ils rejouent ces parcours en quelques secondes en appelant l'API, sans l'interface. Ils ne sont pas nécessaires pour utiliser
-l'application.
+Ils rejouent ces parcours en appelant l'API, sans l'interface. Ils ne sont pas nécessaires pour utiliser l'application.
+`scenario_phase4.py` emploie le modèle simulé ; ajouter `--modele nemotron` pour le vrai modèle, `--kafka` en version 2 pour
+tester aussi l'arrêt d'ai-service (modèle simulé seulement).
 
 | Ligne de `scenario_phase4.py` | Ce qu'elle prouve |
 |---|---|

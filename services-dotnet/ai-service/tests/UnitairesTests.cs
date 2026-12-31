@@ -50,7 +50,7 @@ public class ValidateurSortieTests
         var config = new ConfigurationBuilder().AddInMemoryCollection([new("SIMULATION_DELAI_MS", "0")]).Build();
         var modele = new ModeleIa { Id = "s", Nom = "s", Endpoint = "", Modele = "" };
         var r = await new SimulatedProvider(config).GenerateAsync(new GenerationRequest(modele, "", "", type, "Deep Learning", "CNN"), default);
-        var (_, erreur) = await _v.Valider(r.Contenu, Prompts.Initiaux().Single(p => p.Type == type).Schema);
+        var (_, erreur) = await _v.Valider(r.Contenu, Prompts.Initiaux().Last(p => p.Type == type).Schema);
         Assert.Null(erreur);
     }
 
@@ -102,6 +102,13 @@ public class AdaptateursTests : IDisposable
         Assert.Equal(new GenerationResult("{}", 7, 9), r);
         Assert.Equal("/chat/completions", _serveur.Appels[0].Chemin);
         Assert.Equal("Bearer cle-secrete", _serveur.Appels[0].Entetes["Authorization"]);
+        Assert.DoesNotContain("reasoning", _serveur.Appels[0].Corps);
+
+        var openRouter = Requete();
+        openRouter.Modele.Endpoint += "/openrouter.ai";
+        await new OpenAiProvider(_http, _secrets).GenerateAsync(openRouter, default);
+        using var corps = JsonDocument.Parse(_serveur.Appels[1].Corps);
+        Assert.Equal(2000, corps.RootElement.GetProperty("reasoning").GetProperty("max_tokens").GetInt32()); // un quart de 8000
     }
 
     [Fact]
