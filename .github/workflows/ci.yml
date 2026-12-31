@@ -67,6 +67,7 @@ jobs:
     needs: [secrets, java, dotnet, frontend]
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false # un échec en V1 ne doit pas masquer le résultat de la V2
       matrix:
         include:
           - { version: V1 OpenFeign, compose: compose.yaml }

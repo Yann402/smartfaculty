@@ -52,6 +52,7 @@ test('sur téléphone, le menu s’ouvre et rien ne dépasse', async ({ page }) 
     await page.getByRole('button', { name: 'Ouvrir le menu' }).click()
     await menu(page, ecran)
     await expect(page.getByRole('heading', { level: 1, name: ecran })).toBeVisible()
+    await expect(page.locator('.corps').locator('table, .registre').first()).toBeVisible() // mesurer une fois les données affichées
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   }
 })

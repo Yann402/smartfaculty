@@ -461,6 +461,7 @@ main:focus {
 }
 
 .defile {
+  position: relative; /* retient aussi les textes réservés aux lecteurs d'écran */
   overflow-x: auto;
 }
 

@@ -46,7 +46,7 @@ export function Cadre({ session }: { session: Session }) {
             </BoutonIcone>
           </div>
         </div>
-        <nav aria-label="Navigation principale">
+        <nav aria-label="Navigation principale" onClick={() => setOuvert(false)}>
           {LIENS.filter((l) => l.si(session)).map(({ vers, libelle, icone: Icone }) => (
             <NavLink key={vers} to={vers}>
               <Icone aria-hidden />
